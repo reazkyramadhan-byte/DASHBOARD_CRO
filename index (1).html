@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id"><head><base target="_top"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panjat Tebing CRO</title>
+<style>
+:root{--bg:#0f1418;--card:#161d25;--line:#243039;--ink:#f2f5f7;--mut:#93a1ad;--acc:#ff8a3d;--good:#3ecf8e;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:20px 24px 40px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:#141b21;color:var(--ink);padding:12px 20px;border-radius:999px;font:600 15px inherit;cursor:pointer}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#1a0d02}
+.sp{flex:1}select,.rf{background:#141b21;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
+#st{font-size:13px;color:var(--mut)}#st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}#st.err i{background:var(--bad)}
+.head{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font-size:38px;line-height:1.1;font-weight:800}h1 b{color:var(--acc)}.sub{color:var(--mut);margin-top:4px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;min-width:150px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 390px;gap:20px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}h1{font-size:30px}.stats{margin-left:0}}
+.sw{overflow-x:auto;border-radius:18px;border:1px solid var(--line)}
+.scene{position:relative;height:560px;overflow:hidden;background:linear-gradient(#171833,#4a3558 38%,#b86a4c)}
+.moon{position:absolute;left:4%;top:7%;width:70px;height:70px;border-radius:50%;background:#f3d27b;box-shadow:0 0 40px #f3d27b66}
+.mtn{position:absolute;inset:19% 0 auto;height:13%;background:#26345a;clip-path:polygon(0 100%,8% 45%,22% 75%,42% 10%,62% 65%,80% 25%,100% 70%,100% 100%)}
+.grass{position:absolute;left:0;right:0;top:31%;height:7%;background:linear-gradient(#52ad4e,#2d7634)}
+.rock{position:absolute;left:0;right:0;top:38%;bottom:0;background:linear-gradient(135deg,#43342c 25%,#352a24 25% 50%,#47372e 50% 75%,#33281f 75%);background-size:90px 90px}
+.gl{position:absolute;left:0;right:0;border-top:2px dashed #ffffff40}.gl s{position:absolute;left:10px;top:-22px;text-decoration:none;font-weight:700;font-size:13px;color:#fff}
+.prize{position:absolute;left:50%;top:3%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:13px;z-index:1}
+.prize div{font-size:58px;line-height:1;filter:drop-shadow(0 0 18px #ffb347)}
+.rope{position:absolute;width:0;border-left:2px dashed;opacity:.6;transition:height 1.5s cubic-bezier(.3,.9,.3,1)}
+.cl{position:absolute;width:76px;transform:translateX(-50%);margin-top:-26px;text-align:center;transition:top 1.5s cubic-bezier(.3,.9,.3,1);z-index:2}
+.av{position:relative;width:52px;height:52px;border-radius:50%;border:4px solid;margin:0 auto;background:#222c36;overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:20px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fig{width:44px;height:58px;display:block;margin:-2px auto 0}
+.cl .n{font-weight:800;font-size:13px;text-shadow:0 1px 3px #000}.cl .p{font-weight:800;font-size:13px;color:var(--acc);text-shadow:0 1px 3px #000}
+.fl{position:absolute;margin:20px 0 0 30px;font-size:12px;z-index:1;transition:top 1.5s cubic-bezier(.3,.9,.3,1)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px 8px}
+.panel h2{margin:0 0 8px 6px;font-size:22px}.list{max-height:520px;overflow:auto;padding-right:6px}
+.it{display:grid;grid-template-columns:34px 52px 1fr auto;gap:10px;align-items:center;padding:14px 4px}
+.rk{text-align:center;font-size:22px;font-weight:700}.it .av{margin:0;width:50px;height:50px}
+.it .nm{font-size:19px;font-weight:700}.it small{display:block;color:#b8c3cc;font-size:12.5px}
+.up{color:var(--good)}.dn{color:var(--bad)}.ac{color:var(--acc)}
+.pc{text-align:right}.pc b{font-size:22px;display:block}.pc span{font-size:12.5px;color:#b8c3cc}
+.bar{grid-column:3/5;height:8px;border-radius:9px;background:#26323c;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width 1.2s}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.box h3{margin:0 0 10px;font-size:17px}
+.box .big{font-size:22px;font-weight:800}.box .mu{color:var(--mut);font-size:13px}
+.br{display:grid;grid-template-columns:70px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.tr{height:12px;background:#26323c;border-radius:8px;position:relative;overflow:hidden}.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="top">
+ <button class="tab on" data-t="climb">🧗 Tebing &amp; Ranking</button><button class="tab" data-t="ana">📊 Analisa</button>
+ <span class="sp"></span><span id="st"><i></i>Memuat…</span>
+ <select id="mo" aria-label="Pilih bulan"></select><button class="rf" id="rf">Muat ulang</button>
+</div>
+<div id="app"><div class="empty">Memuat data dari spreadsheet…</div></div>
+<script>
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const PAL=['#ff7a59','#14a3b8','#b04fd0','#f59e0b','#2b8cf0','#7e57c2','#22c55e','#ec4899'];
+const REFRESH_MS=30000;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(n,d=0)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const rp=n=>'Rp '+nf(n),jt=n=>{const v=n/1e6;return 'Rp '+nf(v,v<100?1:0)+' jt'};
+const mL=m=>MON[+m.slice(5,7)-1],mF=m=>mL(m)+' '+m.slice(0,4),sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+let rows=[],month=null,tab='climb',last='';
+function load(){
+  fetch('/api/data',{cache:'no-store'}).then(r=>r.json().then(d=>{if(!r.ok||d.error)throw new Error(d.error||'HTTP '+r.status);return d})).then(apply).catch(e=>stat(false,'Gagal membaca sheet: '+e.message));
+}
+function stat(ok,t){const s=$('#st');s.className=ok?'':'err';s.innerHTML='<i></i>'+(ok?'Diperbarui '+esc(t):esc(t))}
+function apply(d){stat(true,d.updated);const j=JSON.stringify(d.rows);if(j===last)return;last=j;rows=d.rows;
+  const ms=months();if(!month||!ms.includes(month))month=ms[ms.length-1];render()}
+const months=()=>[...new Set(rows.map(r=>r.bulan))].sort();
+function model(){
+  const ms=months(),i=ms.indexOf(month),pm=i>0?ms[i-1]:null,names=[...new Set(rows.map(r=>r.nama))];
+  const P=(r)=>r.target?r.realisasi/r.target*100:0;
+  const cur=rows.filter(r=>r.bulan===month).map(r=>{const p=rows.find(x=>x.bulan===pm&&x.nama===r.nama);
+    return{...r,pct:P(r),color:PAL[names.indexOf(r.nama)%PAL.length],prev:p?{...p,pct:P(p)}:null}}).sort((a,b)=>b.pct-a.pct);
+  return{ms,pm,cur,names};
+}
+function status(p){return p>=100?'Dapat uang! 💰':p>=75?'Hampir sampai':p>=50?'Separuh jalan':p>=25?'Terus memanjat':'Baru mulai'}
+function avatar(c){return`<div class="av" style="border-color:${c.color}"><span>${esc(c.nama[0])}</span>${c.foto?`<img src="${esc(c.foto)}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`}
+function delta(c,pm){if(!c.prev)return'';const d=c.realisasi-c.prev.realisasi,pt=Math.round(c.pct-c.prev.pct);
+  return`vs ${mL(pm)}: <span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${jt(Math.abs(d))} (${pt>=0?'+':''}${pt} poin)</span>`}
+function render(){
+  const m=model();$('#mo').innerHTML=m.ms.slice().reverse().map(x=>`<option value="${x}"${x===month?' selected':''}>${mF(x)}</option>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  if(!m.cur.length){$('#app').innerHTML='<div class="empty">Belum ada data untuk bulan ini. Isi baris baru di spreadsheet (Bulan, Nama, Target, Realisasi, Foto).</div>';return}
+  const T=sum(m.cur,'target'),R=sum(m.cur,'realisasi'),avg=m.cur.reduce((s,c)=>s+c.pct,0)/m.cur.length,win=m.cur.filter(c=>c.pct>=100).length;
+  const pr=m.pm?rows.filter(r=>r.bulan===m.pm):[],dR=m.pm?R-sum(pr,'realisasi'):0;
+  const head=`<div class="head"><div><h1>🧗 Panjat Tebing <b>CRO</b></h1><div class="sub">Capaian ${mF(month)}${m.pm?' · dibanding '+mF(m.pm):''} · diperbarui otomatis dari spreadsheet</div></div>
+  <div class="stats"><div class="stat"><b>${m.cur.length}</b><span>CRO memanjat</span></div><div class="stat"><b>${nf(avg)}%</b><span>Rata-rata capaian</span></div>
+  <div class="stat"><b>${win}</b><span>Dapat uang 💰</span></div><div class="stat"><b>${jt(T)}</b><span>Total target</span></div>
+  <div class="stat"><b>${jt(R)}</b><span>Total realisasi · ${nf(T?R/T*100:0)}%${m.pm?` · <span class="${dR>=0?'up':'dn'}">${dR>=0?'▲':'▼'} ${jt(Math.abs(dR))} vs ${mL(m.pm)}</span>`:''}</span></div></div></div>`;
+  $('#app').innerHTML=head+(tab==='climb'?climb(m):ana(m));
+  if(tab==='climb')requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-top]').forEach(e=>{e.style.top=e.dataset.top+'%';if(e.dataset.h)e.style.height=e.dataset.h+'%'})));
+}
+const TP=p=>80-Math.min(p,125)*0.5;
+function climb(m){
+  const n=m.cur.length,X=i=>(i+.5)/n*100;
+  let h=`<div class="grid"><div class="sw"><div class="scene" style="min-width:${n*78}px"><div class="moon"></div><div class="mtn"></div><div class="grass"></div><div class="rock"></div>
+  <div class="prize">HADIAH CAPAIAN 100%<div>💰</div></div>`;
+  [[25,'25%'],[50,'50%'],[75,'75%']].forEach(([p,t])=>h+=`<div class="gl" style="top:${TP(p)+4.6}%"><s>${t}</s></div>`);
+  m.cur.forEach((c,i)=>{const t=TP(c.pct),x=X(i),hh=Math.max(t-34,0);
+    h+=`<div class="rope" style="left:${x}%;top:34%;height:0;border-color:${c.color}" data-h="${hh}"></div>`;
+    if(c.prev)h+=`<div class="fl" style="left:${x}%;top:80%" data-top="${TP(c.prev.pct)+6}">🚩<small>${mL(m.pm)}</small></div>`;
+    h+=`<div class="cl" style="left:${x}%;top:80%" data-top="${t}">${avatar(c)}<svg class="fig" viewBox="0 -8 44 58"><g stroke="${c.color}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M22 2V28M22 6L8 -4M22 6L36 -4M22 28L12 48M22 28L32 48"/></g></svg><div class="n">${esc(c.nama)}</div><div class="p">${nf(c.pct)}%</div></div>`});
+  h+=`</div></div><div class="panel"><h2>🏆 Papan Peringkat</h2><div class="list">`;
+  m.cur.forEach((c,i)=>{const d=c.realisasi-c.target;
+    h+=`<div class="it"><div class="rk">${['🥇','🥈','🥉'][i]||i+1}</div>${avatar(c)}<div><div class="nm">${esc(c.nama)}</div>
+    <small>Realisasi <b>${rp(c.realisasi)}</b></small><small>Target <b>${rp(c.target)}</b> · <span class="${d>=0?'up':'ac'}">${d>=0?'lebih':'kurang'} ${rp(Math.abs(d))}</span></small><small>${delta(c,m.pm)}</small></div>
+    <div class="pc"><b>${nf(c.pct)}%</b><span>${status(c.pct)}</span></div><div class="bar"><i style="width:${Math.min(c.pct,100)}%;background:${c.color}"></i></div></div>`});
+  return h+'</div></div></div>';
+}
+function ana(m){
+  const tot=m.ms.map(x=>{const r=rows.filter(y=>y.bulan===x);return{x,t:sum(r,'target'),r:sum(r,'realisasi')}}),mx=Math.max(...tot.map(a=>Math.max(a.t,a.r)),1);
+  const best=m.cur[0],low=m.cur[m.cur.length-1],imp=m.cur.filter(c=>c.prev).sort((a,b)=>(b.pct-b.prev.pct)-(a.pct-a.prev.pct))[0];
+  const now=new Date(),cm=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');let proj='';
+  if(month===cm){const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),R=sum(m.cur,'realisasi'),T=sum(m.cur,'target'),e=R/(now.getDate()/dim);
+    proj=`<div class="box"><h3>Proyeksi akhir bulan</h3><div class="big">${jt(e)}</div><div class="mu">≈ ${nf(T?e/T*100:0)}% dari target · estimasi linier hari ke-${now.getDate()} dari ${dim}</div></div>`}
+  let h=`<div class="cards"><div class="box"><h3>Terdepan</h3><div class="big">${esc(best.nama)} · ${nf(best.pct)}%</div><div class="mu">${rp(best.realisasi)} dari ${rp(best.target)}</div></div>
+  ${imp?`<div class="box"><h3>Naik terbanyak vs ${mL(m.pm)}</h3><div class="big">${esc(imp.nama)} · ${nf(imp.pct-imp.prev.pct)} poin</div><div class="mu">${nf(imp.prev.pct)}% → ${nf(imp.pct)}%</div></div>`:''}
+  <div class="box"><h3>Perlu dorongan</h3><div class="big">${esc(low.nama)} · ${nf(low.pct)}%</div><div class="mu">Kurang ${rp(Math.max(low.target-low.realisasi,0))} ke target</div></div>${proj}</div>
+  <div class="grid" style="grid-template-columns:1fr 1.4fr"><div class="box"><h3>Target vs realisasi per bulan</h3>`;
+  tot.forEach(a=>h+=`<div class="br"><b>${mF(a.x)}</b><div class="tr"><i style="width:${a.t/mx*100}%;background:#3a4854"></i><i style="width:${a.r/mx*100}%;background:var(--acc)"></i></div><span>${nf(a.t?a.r/a.t*100:0)}%</span></div>`);
+  h+=`<div class="mu">Abu = target · Oranye = realisasi</div></div><div class="box" style="overflow-x:auto"><h3>Capaian per CRO (%)</h3><table><tr><th>CRO</th>${m.ms.map(x=>`<th>${mL(x)}</th>`).join('')}</tr>`;
+  m.names.forEach(nm=>{h+=`<tr><td>${esc(nm)}</td>`+m.ms.map(x=>{const r=rows.find(y=>y.bulan===x&&y.nama===nm);if(!r||!r.target)return'<td>–</td>';
+    const p=r.realisasi/r.target*100;return`<td style="background:rgba(255,138,61,${Math.min(p/100,1)*.75+.04})">${nf(p)}</td>`}).join('')+'</tr>'});
+  return h+'</table></div></div>';
+}
+document.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){tab=t.dataset.t;render()}});
+$('#mo').onchange=e=>{month=e.target.value;render()};$('#rf').onclick=load;
+load();setInterval(load,REFRESH_MS);
+</script></body></html>
